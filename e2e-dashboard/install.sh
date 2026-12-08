@@ -170,7 +170,14 @@ if ! id -u "${SERVICE_USER}" >/dev/null 2>&1; then
   useradd --system --home-dir "${BASE_DIR}" --shell /usr/sbin/nologin "${SERVICE_USER}" 2>/dev/null \
     || useradd --system --home-dir "${BASE_DIR}" --shell /sbin/nologin "${SERVICE_USER}"
 fi
-mkdir -p "${BASE_DIR}/releases" "${BASE_DIR}/bin" "${BASE_DIR}/data/crawler" "${BASE_DIR}/data/backups"
+mkdir -p \
+  "${BASE_DIR}/releases" \
+  "${BASE_DIR}/bin" \
+  "${BASE_DIR}/data/crawler" \
+  "${BASE_DIR}/data/crawler/home/.config" \
+  "${BASE_DIR}/data/crawler/home/.cache" \
+  "${BASE_DIR}/data/crawler/home/.local/share" \
+  "${BASE_DIR}/data/backups"
 
 # 4. Query release metadata & download binary tarball
 log "4/6 从 ${OTA_REPO} 获取最新发行版（前缀：${OTA_TAG_PREFIX}，架构：linux-${ARCH}）..."
@@ -367,6 +374,10 @@ WorkingDirectory=${BASE_DIR}
 EnvironmentFile=${ENV_FILE}
 Environment=TZ=Asia/Shanghai
 Environment=PYTHONUNBUFFERED=1
+Environment=HOME=${BASE_DIR}/data/crawler/home
+Environment=XDG_CONFIG_HOME=${BASE_DIR}/data/crawler/home/.config
+Environment=XDG_CACHE_HOME=${BASE_DIR}/data/crawler/home/.cache
+Environment=XDG_DATA_HOME=${BASE_DIR}/data/crawler/home/.local/share
 ExecStart=${BASE_DIR}/current/e2e-dashboard
 Restart=always
 RestartSec=3
